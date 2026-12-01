@@ -17,7 +17,8 @@ LAMBA,KLİMA VE GÜVENLİK SİSTEMİ CİHAZLARI NEDEN FARKLI CLASS YAPILARINA AY
 
 
 
-  IAyarlanabilir yapısının yalnızca lamba ve klima üzerinde kullanılmasının nedeni nedir ?
+  IAYARLANABİLİR YAPISININ YALNIZCA LAMBA VE KLİMA ÖZELİNDE KULLANILMASININ SEBEİ NEDİR ?
+  
  Bunun sebebi ise güvenlik sistemi dışındaki olan cihazlarımız yani klima ve lambada değişken olan ve ayrı ayrı ayar yapılabilen...
   sıcaklık ve parlaklık gibi değerlerin olmasıdır.Güvenlik sistemi içerisinde bu şekilde değişken bir yapı yoktur.
   Yalnızca açılma ve kapanma durumu vardır.
