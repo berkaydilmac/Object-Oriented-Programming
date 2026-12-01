@@ -1,10 +1,19 @@
+
+
+//2. HAFTA 1.12.2026--LAB SONRASI REVİZE EDİLMİŞ VERSİYON.2
+
+//Cihaz sınıfı abstract sınıf olarak alacağım.Çünkü her sistem kendi özelliğini barındırıyor.
+//Ayrıca interfaceler tanımlayacağım.
+//Bu yaptığımız işlemle de refactoring yapmış oluyoruz geçen hafta yaptıklarımızı güncelleyerek . Bu işleme de refactoring deniyor.
+//hepsinin ayrı özelliği olduğpu için enuma gerek kalmıyor.
+
 using System;
 using System.Collections.Generic;
-//enum yapısını kaldırdık.Her yapıya kendine öze olarak bir class tanımladığımız için gerek kalmadı.
+//enum yapısını kaldırdık.Her yapıya kendine özel olarak bir class tanımladığımız için gerek kalmadı.
 
 interface IAyarlanabilir //benden istenen interface yapısını oluşturdum.
 {
-    void Ayarla(int yeniDeger);
+    void Ayarla(int yeniDeger); //geçerli değerde true, geçersiz değerde false döner.Böylece kullanıcıya doğru mesajı verebiliyoruz.
 }
 
 //BURADA AÇMA VE KAPAMA FONKSİYONLARI NEREDEYSE AYNI. ASLINDA BİR YARDIMCI FONKSİYON İLE İKİSİNİ DAHA TEMİZ BİR ŞEKİLDE YAZABİLİRDİK.
@@ -15,7 +24,7 @@ abstract class Cihaz // Ortak özelliklerimizi taşıyan abstract class'ımı ol
     public string Ad { get; protected set; } //alt sınıftaki constructorlar kullanabilsin diye protected olarak güncelledim.
     public bool AcikMi { get; protected set; }//alt sınıftaki constructorlar kullanabilsin diye protected olarak güncelledim.
 
-    public Cihaz() 
+    public Cihaz()
     {
         AcikMi = false; //Cihaz başlangıçta kapalı olacak şekilde ayarladım.
     }
@@ -43,7 +52,7 @@ abstract class Cihaz // Ortak özelliklerimizi taşıyan abstract class'ımı ol
     }
 
     public virtual void BilgileriGoster()//bilgileri gösterme fonksiyonunu tanımlıyorum.Aynı zamanda menü görüntüsünü de oluşturuyorum.
-        //Alt sınıflarda genişletme yapmakiçin virtual olarak yaptım.
+                                         //Alt sınıflarda genişletme yapmakiçin virtual olarak yaptım.
     {//diğer classlar içerisindeki yapılarım çalışsın diye bu fonksiyonu virtual olarak güncelledim.
         Console.WriteLine("-------------");
         Console.WriteLine("\n");
@@ -61,28 +70,33 @@ class Lamba : Cihaz, IAyarlanabilir //Gerekli kalıtım işlemlerini sağlıyoru
 {
     public int Parlaklik { get; private set; } //Lambaya parlaklık özelliği ekledim.Ayrıca da  dışarıdan değiştirilmesin diye private set olarak güncelledim.
 
-    public Lamba(int kimlik, string ad) 
-        {//Lambaya ait constructor yapısını oluşturuyorum.
+    public Lamba(int kimlik, string ad)
+    {//Lambaya ait constructor yapısını oluşturuyorum.
         if (string.IsNullOrWhiteSpace(ad)) //gereki kontrolümü sağlıyorum.
         {
             throw new ArgumentException("HATA!!! Cihaz adi bos olamaz!!!");
         }
 
-        Kimlik = kimlik; 
-        Ad = ad; 
-        AcikMi = false; 
-        Parlaklik = 50; 
+        Kimlik = kimlik;
+        Ad = ad;
+        AcikMi = false;
+        Parlaklik = 50;
     }
 
     public void Ayarla(int yeniDeger) //Interface yapısının lambadaki karşılığını oluşturdum.
     {
-        if (yeniDeger >= 1 && yeniDeger <= 100) // Yalnızca belirli aralıktaki değerlerin kontrolünü sağlıyorum.
+        if (yeniDeger < 1 || yeniDeger > 100) // Yalnızca belirli aralıktaki değerlerin kontrolünü sağlıyorum.
         {
-            Parlaklik = yeniDeger; //Eğer geçerli aralıktaysa yeni değere atama yapıyorum.
-        }//aksi değerlerde herhangi bir atama yapılmaz.
+            Console.WriteLine("Gecersiz bir parlaklik degeri girdiniz.Mevcut deger guncellenmedi!");
+            return; //geçersiz değerde atama yapılmaz, mevcut parlaklık korunur.
+        }
+
+        Parlaklik = yeniDeger; //Eğer geçerli aralıktaysa yeni değere atama yapıyorum.
+        Console.WriteLine("Parlaklik degeri basariyla guncellendi!!");
+        return;
     }
 
-    public override void BilgileriGoster() 
+    public override void BilgileriGoster()
     {
         Console.WriteLine("-------------");
         Console.WriteLine("\n");
@@ -90,34 +104,37 @@ class Lamba : Cihaz, IAyarlanabilir //Gerekli kalıtım işlemlerini sağlıyoru
         Console.WriteLine("Ad:" + Ad);
         Console.WriteLine("Tur: Lamba");//enum yerine her türdeki cihaza özel çıktı için bu şekilde fonksiyonumu güncelliyorum.
         Console.WriteLine("Cihaz durumu:" + (AcikMi ? "Acik" : "Kapali"));
-        Console.WriteLine("Parlaklik: %" + Parlaklik); // 5. adim: Lambanin Parlaklik bilgisi gosterildi[cite: 1].
+        Console.WriteLine("Parlaklik: %" + Parlaklik); //Parlaklık bilgisi veriyoruz.
     }
 }
 
-class Klima : Cihaz, IAyarlanabilir // 3. ve 7. adim: Klima sinifi Cihaz'dan turer ve ayarlanabilir oldugu icin IAyarlanabilir arayuzunu uygular[cite: 1].
+class Klima : Cihaz, IAyarlanabilir //Ayarlanabilme arayüzünü kullanacağız!
 {
-    public int HedefSicaklik { get; private set; } // 6. adim: Klimaya HedefSicaklik ozelligi eklendi[cite: 1].
+    public int HedefSicaklik { get; private set; } //Hedef sıcaklık bilgisi ekledik.
 
-    public Klima(int kimlik, string ad) // 3., 4. ve 6. adim: base kullanmadan Klima nesnesini kimlik, ad, kapali durum ve baslangic sicakligi ile kurar[cite: 1].
+    public Klima(int kimlik, string ad) 
     {
-        if (string.IsNullOrWhiteSpace(ad)) // 2. adim: bos ad kontrolu saglandi[cite: 1].
+        if (string.IsNullOrWhiteSpace(ad)) //Boş ad kontrolü yapıyorum.
         {
             throw new ArgumentException("HATA!!! Cihaz adi bos olamaz!!!");
         }
 
-        Kimlik = kimlik; // 2. adim: base kullanmadan Kimlik atandi[cite: 1].
-        Ad = ad; // 2. adim: base kullanmadan Ad atandi[cite: 1].
-        AcikMi = false; // 4. adim: yeni olusturulan cihaz kapali baslamalidir[cite: 1].
-        HedefSicaklik = 24; // 6. adim: baslangic degeri 24 °C olmalidir[cite: 1].
+        Kimlik = kimlik; 
+        Ad = ad; 
+        AcikMi = false; //Cihaz kapalı olarak başlıyor!
+        HedefSicaklik = 24; //Başlangıç değerini istenen değer ile başlatıyorum!
     }
 
-    public void Ayarla(int yeniDeger) // 7. adim: IAyarlanabilir arayuzundeki Ayarla metodunun Klima karsiligi[cite: 1].
+    public void Ayarla(int yeniDeger) //Ayarlanabilme özelliğine Klima da erişim sağlayacak o yüzden bu arayüzü kullanıyoruz!
     {
-        if (yeniDeger >= 16 && yeniDeger <= 30) //istenen değerleri kontrol ediyorum.
+        if (yeniDeger < 16 || yeniDeger > 30) //istenen değerleri kontrol ediyorum.
         {
-            HedefSicaklik = yeniDeger; //İstenen aralıktaysa değer güncellenir.
+            Console.WriteLine("Gecersiz bir deger girdiniz.Mevcut deger degisimi yapilmadi!");
+            return; //Lamba yapısında yaptığımız gibi istenen değerler dışındaki değerler için işlem yapılmaz.
         }
-        //Lamba yapısında yaptığımız gibi istenen değerler dışındaki değerler için işlem yapılmaz.
+
+        HedefSicaklik = yeniDeger; //İstenen aralıktaysa değer güncellenir.
+        Console.WriteLine("Istenen sicaklik degeri basariyla uygulandi!!");
     }
 
     public override void BilgileriGoster()
@@ -141,13 +158,13 @@ class GuvenlikSistemi : Cihaz //Cihazdan türeyen bir güvenlik sistemi var ve i
             throw new ArgumentException("HATA!!! Cihaz adi bos olamaz!!!");
         }
 
-        Kimlik = kimlik; 
-        Ad = ad; 
+        Kimlik = kimlik;
+        Ad = ad;
         AcikMi = false;
     }
 
     public override void BilgileriGoster() //abstract classtaki fonksiyonumu tıpkı lamba ve klimada olduğu gibi override ediyorum.
-        //zaten kalıtım işlemi yaptığımız için bu işlemi yapabilirim.Bunun interface yapısıyla bir bağlantısı yok.
+                                           //zaten kalıtım işlemi yaptığımız için bu işlemi yapabilirim.Bunun interface yapısıyla bir bağlantısı yok.
     {
         Console.WriteLine("-------------");
         Console.WriteLine("\n");
@@ -172,7 +189,7 @@ class Program
         int secim = 0;
 
         //Menümü oluşturuyorum.
-        while (secim != 5)
+        while (secim != 6) //Cihaz ayarlama sekmesini ekleyip menümü güncelliyorum !!!
         {
             Console.WriteLine("-----------------");
             Console.WriteLine("");
@@ -180,7 +197,8 @@ class Program
             Console.WriteLine("2- Yeni Cihaz Ekleme");
             Console.WriteLine("3- Cihaz Acma: ");
             Console.WriteLine("4- Cihaz Kapama: ");
-            Console.WriteLine("5- Programdan Cikis: \n");
+            Console.WriteLine("5- Cihaz Ayarla");
+            Console.WriteLine("6- Programdan Cikis: \n");
             Console.Write("Seciminiz: ");//alt satıra geçip görüntü bozulmasın diye mevcut satırdan devam ediyorum.
 
             //bizden istenen try-catch yapısını oluşturuyoruz.Gerekli kontrolleri sağlayıp programın çökmesini engelleyip anlamlı çıktılar için.
@@ -207,11 +225,15 @@ class Program
                         break;
 
                     case 5:
+                        CihazAyarlama(cihazlar);
+                        break;
+
+                    case 6:
                         Console.WriteLine("Programdan cikiliyor...");
                         break;
 
                     default:
-                        Console.WriteLine("Gecersiz secim! 1-5 arasi bir deger giriniz.");//menü içerisindeki sayılar dışındaki değerler için gerekli çıktı.
+                        Console.WriteLine("Gecersiz secim! 1-6 arasi bir deger giriniz.");//menü içerisindeki sayılar dışındaki değerler için gerekli çıktı.
                         break;
                         //Yukarıda da göründüğü gibi switch case yapısı basit olması istendiğinden hem çok temiz görünüyor.
                         //Hem de clean code prensiplerine uygun olmuş oluyor.
@@ -275,22 +297,22 @@ class Program
 
         Cihaz yeniCihaz; //soyut cihaz olarak referans oluşturdum.
 
-        if (turSecim == 0) 
+        if (turSecim == 0)
         {
-            yeniCihaz = new GuvenlikSistemi(kimlik, ad); 
+            yeniCihaz = new GuvenlikSistemi(kimlik, ad);
         }
-        else if (turSecim == 1) 
+        else if (turSecim == 1)
         {
-            yeniCihaz = new Lamba(kimlik, ad); 
+            yeniCihaz = new Lamba(kimlik, ad);
         }
-        else if (turSecim == 2) 
+        else if (turSecim == 2)
         {
-            yeniCihaz = new Klima(kimlik, ad); 
+            yeniCihaz = new Klima(kimlik, ad);
         }
-        else 
+        else
         {
-            Console.WriteLine("Gecersiz cihaz turu!"); 
-            return; 
+            Console.WriteLine("Gecersiz cihaz turu!");
+            return;
         }
 
         cihazlar.Add(yeniCihaz);//listeye ekliyorum.
@@ -311,7 +333,7 @@ class Program
             }
         }
 
-        // Olmayan cihaz icin hata mesajı veriyorum.
+        // Olmayan cihaz için hata mesajı veriyorum.
         Console.WriteLine("Girilen kimlige sahip bir cihaz bulunamadi!");
     }
 
@@ -332,11 +354,57 @@ class Program
         // Olmayan cihaz icin hata mesajı veriyoruz ve kodu bitiriyoruz.
         Console.WriteLine("Girilen kimlige sahip bir cihaz bulunamadi!");
     }
-}
 
-//2. HAFTA 1.12.2026
+    static void CihazAyarlama(List<Cihaz> cihazlar)//Az önce menüde güncellediğimiz cihaz ayarlama sekmesinin gerekli ayarlamalarını yapalım.
+    {
+        //İlk önce genelde olduğu ve bizden istendiği gibi kimlik alıyoruz.
+        Console.Write("Ayarlanacak cihaz kimligini giriniz: ");
+        int kimlik = int.Parse(Console.ReadLine());//Yine gerekli tür dönüşümü.Sayı değilse Main'deki catch yakalar.
 
-//Cihaz sınıfı abstract sınıf olarak alacağım.Çünkü her sistem kendi özelliğini barındırıyor.
-//Ayrıca interfaceler tanımlayacağım.
-//Bu yaptığımız işlemle de refactoring yapmış oluyoruz geçen hafta yaptıklarımızı güncelleyerek . Bu işleme de refactoring deniyor.
-//hepsinin ayrı özelliği olduğpu için enuma gerek kalmıyor.
+        Cihaz bulunanCihaz = null;
+        foreach (Cihaz cihaz in cihazlar)//loop ile kimliği girilen cihazı arıyorum.
+        {
+            if (cihaz.Kimlik == kimlik)
+            {
+                bulunanCihaz = cihaz;
+                break;
+            }
+        }
+
+        //Eğer cihazı bulamama durumu olursa diye kullanıcıya bilgi veriyoruz.Bu da bizden 9.madde-b kısmında istenen özellik. 
+        if (bulunanCihaz == null)
+        {
+            Console.WriteLine("Girilen kimlige sahip bir cihaz bulunamadi!");
+            return;
+        }
+
+        //Sistem seçildiğinde bunun ayarlanabilir olmadığını yazıyoruz.
+        //Güvenlik sistemi IAyarlanabilir'i uygulamadığı için "as" ile dönüşüm null olur.
+        if (bulunanCihaz is not IAyarlanabilir ayarlanabilirCihaz)
+        {
+            Console.WriteLine("Bu cihaz ayarlanabilme ozelligine sahip degildir!!");
+            return;
+        }
+
+        //Kapalı olan cihazların ayarlanmalarını engelliyorum.
+        if (!bulunanCihaz.AcikMi)
+        {
+            Console.WriteLine("Kapali cihaz ayarlanamaz!Lutfen ilk olarak cihazinizi aciniz.");
+            return;
+        }
+
+        //Seçilecek olan cihaz türüne göre değişecek olan verileri seçiyorum.
+        if (bulunanCihaz is Lamba)
+        {
+            Console.Write("Lutfen yeni parlaklik degerini giriniz (1-100): ");
+        }
+        else
+        {
+            Console.Write("Lütfen hedef sicaklik degerini giriniz (16-30): ");
+        }
+
+        int yeniDeger = int.Parse(Console.ReadLine());
+
+        //Geçersiz değer girilince değişimi engelliyoruz.
+        ayarlanabilirCihaz.Ayarla(yeniDeger);
+    }
